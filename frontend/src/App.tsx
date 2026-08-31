@@ -10,8 +10,10 @@ interface Lead {
   whatsapp: string;
 }
 
+type Tab = 'dashboard' | 'chat' | 'funil' | 'financeiro';
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'chat'>('chat');
+  const [activeTab, setActiveTab] = useState<Tab>('chat');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,7 +23,7 @@ export default function App() {
       setLeads(records);
       setLoading(false);
     } catch (err) {
-      console.log('Erro ao buscar leads:', err);
+      console.log('Erro:', err);
       setLoading(false);
     }
   };
@@ -43,56 +45,86 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#0f0f0f] text-white font-sans">
-      {/* Sidebar Navigation */}
       <aside className="w-64 bg-[#1a1a1a] border-r border-gray-800 p-6 flex flex-col shrink-0">
         <img src="/logo.png" alt="Wings Logo" className="w-32 mb-10" />
         <nav className="flex-1 space-y-2">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all font-medium ${
+            className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${
               activeTab === 'dashboard'
-                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-bold'
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-medium'
+                : 'text-gray-400 hover:text-white'
             }`}
           >
             <LayoutDashboard size={20} /> Dashboard
           </button>
           <button
+            onClick={() => setActiveTab('funil')}
+            className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${
+              activeTab === 'funil'
+                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-medium'
+                : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <Target size={20} /> Funil de Vendas
+          </button>
+          <button
             onClick={() => setActiveTab('chat')}
-            className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all font-medium ${
+            className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${
               activeTab === 'chat'
-                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-bold'
-                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-medium'
+                : 'text-gray-400 hover:text-white'
             }`}
           >
             <MessageSquare size={20} /> WhatsApp IA
           </button>
           <button
-            onClick={() => setActiveTab('dashboard')}
-            className="w-full flex items-center gap-3 text-gray-400 p-3 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium opacity-60"
-          >
-            <Target size={20} /> Funil de Vendas
-          </button>
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className="w-full flex items-center gap-3 text-gray-400 p-3 hover:text-white hover:bg-white/5 rounded-xl transition-all font-medium opacity-60"
+            onClick={() => setActiveTab('financeiro')}
+            className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${
+              activeTab === 'financeiro'
+                ? 'text-[#ff4d00] bg-[#ff4d00]/10 font-medium'
+                : 'text-gray-400 hover:text-white'
+            }`}
           >
             <DollarSign size={20} /> Financeiro
           </button>
         </nav>
       </aside>
 
-      {/* Main Content Area */}
       <main className="flex-1 p-8 overflow-y-auto min-w-0">
         {activeTab === 'chat' ? (
           <div>
-            <div className="mb-6 flex justify-between items-center">
+            <div className="flex justify-between items-center mb-10">
               <div>
                 <h1 className="text-3xl font-bold">WhatsApp IA</h1>
-                <p className="text-gray-500">Atendimento e mensagens via Supabase Realtime</p>
+                <p className="text-gray-500">Gestão Wings Company</p>
               </div>
             </div>
             <Chat />
+          </div>
+        ) : activeTab === 'funil' ? (
+          <div>
+            <div className="flex justify-between items-center mb-10">
+              <div>
+                <h1 className="text-3xl font-bold">Funil de Vendas</h1>
+                <p className="text-gray-500">Gestão Wings Company</p>
+              </div>
+            </div>
+            <div className="p-20 text-center text-gray-600 bg-[#1a1a1a] rounded-2xl border border-gray-800">
+              Funil de vendas em desenvolvimento.
+            </div>
+          </div>
+        ) : activeTab === 'financeiro' ? (
+          <div>
+            <div className="flex justify-between items-center mb-10">
+              <div>
+                <h1 className="text-3xl font-bold">Financeiro</h1>
+                <p className="text-gray-500">Gestão Wings Company</p>
+              </div>
+            </div>
+            <div className="p-20 text-center text-gray-600 bg-[#1a1a1a] rounded-2xl border border-gray-800">
+              Módulo financeiro em desenvolvimento.
+            </div>
           </div>
         ) : (
           <div>
@@ -103,7 +135,7 @@ export default function App() {
               </div>
               <button
                 onClick={addLeadRapido}
-                className="bg-[#ff4d00] hover:bg-[#e64500] text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg"
+                className="bg-[#ff4d00] hover:bg-[#e64500] text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all"
               >
                 <Plus size={20} /> NOVO LEAD
               </button>
@@ -136,7 +168,7 @@ export default function App() {
                 <tbody>
                   {leads.map((lead: Lead) => (
                     <tr key={lead.id} className="border-b border-gray-800 hover:bg-white/5">
-                      <td className="p-5 font-medium">{lead.nome}</td>
+                      <td className="p-5">{lead.nome}</td>
                       <td className="p-5">
                         <span className="bg-[#ff4d00]/10 text-[#ff4d00] px-3 py-1 rounded-full text-xs font-bold">
                           {lead.status}
